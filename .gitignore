@@ -2,3 +2,5 @@ node_modules/
 .next/
 data.db
 .env.local
+data.db-shm
+data.db-wal
