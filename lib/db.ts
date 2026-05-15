@@ -35,10 +35,14 @@ function initSchema(db: Database.Database) {
       armament TEXT NOT NULL DEFAULT '',
       historical_bg TEXT NOT NULL DEFAULT '',
       image_url TEXT NOT NULL DEFAULT '',
+      user_edited INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
     )
   `);
+
+  // Migration: add user_edited to existing databases
+  try { db.exec("ALTER TABLE aircraft ADD COLUMN user_edited INTEGER NOT NULL DEFAULT 0"); } catch {}
 }
 
 export { NATION_LABELS, TYPE_LABELS, ENGINE_TYPE_LABELS } from './constants';

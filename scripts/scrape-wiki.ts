@@ -256,7 +256,7 @@ async function scrapeUnitDetail(unit: WikiUnit): Promise<UnitDetail | null> {
 
 function upsertAircraft(db: Database.Database, unit: WikiUnit, detail: UnitDetail | null) {
   // Match by display name
-  const existing = db.prepare('SELECT id FROM aircraft WHERE name = ?').get(unit.name) as any;
+  const existing = db.prepare('SELECT id, user_edited FROM aircraft WHERE name = ?').get(unit.name) as any;
 
   const data = {
     name: unit.name,
@@ -282,17 +282,30 @@ function upsertAircraft(db: Database.Database, unit: WikiUnit, detail: UnitDetai
   if (existing) {
     // Only update detail fields if we have them (don't overwrite with null)
     if (detail) {
-      db.prepare(`
-        UPDATE aircraft SET
-          nation = @nation, type = @type, rank = @rank,
-          br_arcade = @br_arcade, br_realistic = @br_realistic, br_simulator = @br_simulator,
-          max_speed_kmh = @max_speed_kmh, turn_time_s = @turn_time_s,
-          climb_rate_ms = @climb_rate_ms, engine_type = @engine_type,
-          engine_count = @engine_count, armament = @armament,
-          historical_bg = @historical_bg, image_url = @image_url,
-          updated_at = datetime('now','localtime')
-        WHERE name = @name
-      `).run(data);
+      if (existing.user_edited) {
+        // User/AI has edited this record — only update wiki-authoritative fields
+        db.prepare(`
+          UPDATE aircraft SET
+            nation = @nation, type = @type, rank = @rank,
+            br_arcade = @br_arcade, br_realistic = @br_realistic, br_simulator = @br_simulator,
+            max_speed_kmh = @max_speed_kmh, turn_time_s = @turn_time_s,
+            climb_rate_ms = @climb_rate_ms, image_url = @image_url,
+            updated_at = datetime('now','localtime')
+          WHERE name = @name
+        `).run(data);
+      } else {
+        db.prepare(`
+          UPDATE aircraft SET
+            nation = @nation, type = @type, rank = @rank,
+            br_arcade = @br_arcade, br_realistic = @br_realistic, br_simulator = @br_simulator,
+            max_speed_kmh = @max_speed_kmh, turn_time_s = @turn_time_s,
+            climb_rate_ms = @climb_rate_ms, engine_type = @engine_type,
+            engine_count = @engine_count, armament = @armament,
+            historical_bg = @historical_bg, image_url = @image_url,
+            updated_at = datetime('now','localtime')
+          WHERE name = @name
+        `).run(data);
+      }
     } else {
       db.prepare(`
         UPDATE aircraft SET

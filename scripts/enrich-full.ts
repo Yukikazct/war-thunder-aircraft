@@ -312,6 +312,7 @@ async function main() {
           engine_count = ?,
           historical_bg = ?,
           contradictions = ?,
+          user_edited = 1,
           updated_at = datetime('now','localtime')
         WHERE id = ?
       `).run(

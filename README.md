@@ -83,6 +83,14 @@ wiki.warthunder.com
 | `npx tsx scripts/enrich-full.ts --limit 10` | 测试模式，只处理 10 架 | <1min |
 | `npx tsx scripts/seed.ts` | 25 架手工整理数据（演示用） | <1s |
 
+### 数据保护机制
+
+Wiki 同步默认全覆盖所有字段。为防止 AI 修正后的简介被后续同步覆盖，项目使用 `user_edited` 标记：
+
+- **管理后台编辑** 或 **AI 充实脚本** 处理过的记录，`user_edited` 自动设为 `1`
+- Wiki 同步时，`user_edited = 1` 的记录**只更新** BR/等级/速度等 Wiki 权威字段，**跳过** `historical_bg`、`armament`、`engine_type`、`engine_count`
+- 新入库的记录 `user_edited = 0`，Wiki 同步正常全覆盖
+
 ### AI 充实做了什么
 
 1. 抓取 wiki 每架飞机的英文介绍 → 保存为 `wiki_description`
@@ -156,3 +164,4 @@ wiki.warthunder.com
 | historical_bg | TEXT | 中文历史背景 |
 | wiki_description | TEXT | Wiki 英文原文 |
 | contradictions | TEXT | AI 标注的矛盾点 |
+| user_edited | INTEGER | 是否已人工/AI 编辑（1=保护，0=未编辑） |

@@ -39,6 +39,7 @@ export async function PUT(
       climb_rate_ms = @climb_rate_ms, engine_type = @engine_type,
       engine_count = @engine_count, armament = @armament,
       historical_bg = @historical_bg, image_url = @image_url,
+      user_edited = 1,
       updated_at = datetime('now','localtime')
     WHERE id = @id
   `).run({ ...body, id: Number(id) });
